@@ -7,11 +7,11 @@ here is simply deleted; the git history is the record of what landed.
 
 ## Future-agent handoff
 
-**Current priority:** runtime proof, not another feature build. There are 43
-unchecked runtime acceptance checks in §§1–8, plus three documentation tasks in
-§9. Code reading and green unit tests do not close the runtime checks; run them
-against a configured Convex/Clerk/Qdrant deployment and record concrete
-evidence before deleting an item.
+**Current priority:** runtime proof, not another feature build. There are 46
+unchecked runtime acceptance checks in §§1–8; §9 is clear. Code reading and
+green unit tests do not close the runtime checks; run them against a configured
+Convex/Clerk/Qdrant deployment and record concrete evidence before deleting an
+item.
 
 Work in this order:
 
@@ -98,8 +98,6 @@ does not mean the endpoint is registered.
 - [ ] Sign in, create a notebook, upload a doc, send a chat message, delete the
       doc, delete the notebook. All six must work
 - [ ] A fresh signup produces a `users` row with no browser involvement
-- [ ] `curl -X POST https://<deployment>.convex.site/clerk-webhook -d '{}'` →
-      400, not 200
 - [ ] **Replay a webhook delivery** from the Clerk Dashboard: the second
       delivery is a 200 with no write, and `webhookEvents` holds one row per
       delivery id
@@ -125,7 +123,10 @@ does not mean the endpoint is registered.
 - [ ] **Reindex a source** from the row action: a toast confirms it, the
       point count for that `documentId` in `_v3` matches its chunk count (no
       duplicates on a second reindex), and a long source reindexes from its
-      full stored text, not the 2,000-char snippet. Then delete `_v2` from
+      full stored text, not the 2,000-char snippet. Then **Reindex all** on a
+      notebook with 4+ sources: three in flight at a time, the header counts
+      finished-of-total, one summary toast, and a source with no text is
+      skipped rather than counted as a failure. Then delete `_v2` from
       Qdrant by hand
 - [ ] Ask a question a source clearly answers → citations render. Ask one
       nothing covers → "not in your sources", no invented answer
@@ -223,8 +224,6 @@ Every one of these was written by reading, never by looking.
       overview
 - [ ] **A blocked URL still explains itself** — paste `http://127.0.0.1:6333` as
       a source: a 400 saying the host is not allowed, not a generic failure
-- [ ] **Sign out and hit `/dashboard` directly** — a redirect to sign-in with no
-      flash of the app shell, which is what the Server Component shells buy
 - [ ] **Drag the split** on the notebook page, reload, and confirm the width
       survived. Then narrow the window past `md` and back
 - [ ] **Ask the same question twice** — the second answer should skip the
@@ -242,16 +241,13 @@ Every one of these was written by reading, never by looking.
 
 ## 9. Documentation and release hygiene
 
-- [ ] Look at the trimmed landing footer in a browser, light and dark, at
-      375px and desktop. It lost three columns of dead links and is now brand +
-      three real links + a bottom bar; the balance was only reasoned about,
-      not seen.
+Nothing open.
 
 ---
 
 ## Decisions needed (not code)
 
-**1. Reranking (§7).** The biggest retrieval quality jump still available, and the reason `k` is clamped at 20. Needs a paid key (Cohere Rerank or a hosted `bge-reranker-v2`) and adds a third-party hop to the chat path. Measure it with `bun run eval` before and after — the harness exists precisely so this is a number, not a feeling.
+**1. Reranking (§7).** The biggest retrieval quality jump still available, and the reason `k` is clamped at 20. **No paid services** — hosted rerank APIs are out. The free option is a small cross-encoder run in-process (e.g. `bge-reranker-base` through `@huggingface/transformers`): no key, no third-party hop, but a model download on cold start and CPU time on every chat turn. Decide whether that latency is acceptable, then measure it with `bun run eval` before and after — the harness exists precisely so this is a number, not a feeling.
 
 **3. `eslint` 10 / `typescript-eslint`** — blocked upstream, nothing to decide, but note the cost: **`bun run lint` does not run at all** on TypeScript 7, so `tsc --noEmit` and `bun test` are the only signal, and CI's eslint step is red on every push. Recheck with `bun outdated` when a `typescript-eslint` release supports TS 7.
 

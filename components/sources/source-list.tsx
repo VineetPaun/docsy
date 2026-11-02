@@ -12,8 +12,14 @@
 
 import * as React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Refresh01Icon } from "@hugeicons/core-free-icons";
+import {
+  Delete02Icon,
+  Edit02Icon,
+  Refresh01Icon,
+} from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { MIN_INDEXABLE_CHARS } from "@/lib/source-upload";
 import { SourceIcon } from "./source-icon";
@@ -152,39 +158,33 @@ export function SourceList({
         <span>
           {selectedDocs.size} of {documents.length} selected
         </span>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-1">
           {selectedDocs.size > 0 && (
-            <button
-              onClick={onDeleteSelected}
-              className="flex items-center text-destructive hover:text-destructive/80 hover:underline"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="mr-1 size-3"
-                aria-hidden="true"
+            <>
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={onDeleteSelected}
+                className="text-destructive hover:text-destructive"
               >
-                <path d="M3 6h18" />
-                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-              </svg>
-              Delete ({selectedDocs.size})
-            </button>
+                <HugeiconsIcon
+                  icon={Delete02Icon}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                Delete ({selectedDocs.size})
+              </Button>
+              <div aria-hidden="true" className="h-4 w-px bg-border/50" />
+            </>
           )}
-          <div className="mx-1 h-4 w-px bg-border/50" />
           {selectedDocs.size === documents.length ? (
-            <button onClick={onDeselectAll} className="hover:text-foreground">
+            <Button variant="ghost" size="xs" onClick={onDeselectAll}>
               Deselect all
-            </button>
+            </Button>
           ) : (
-            <button onClick={onSelectAll} className="hover:text-foreground">
+            <Button variant="ghost" size="xs" onClick={onSelectAll}>
               Select all
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -205,17 +205,18 @@ export function SourceList({
                   selectedDocs.has(doc._id) ? "bg-muted/50" : ""
                 }`}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={selectedDocs.has(doc._id)}
-                  onChange={() => onToggle(doc._id)}
+                  onCheckedChange={() => onToggle(doc._id)}
                   aria-label={`Include ${doc.name} in answers`}
-                  className="size-4 rounded border-border"
                 />
                 <SourceIcon type={doc.type} />
+                {/* A bare button on purpose: it is the row's text, not a
+                    control, and every `Button` size fixes a height and
+                    centres its content, which breaks the truncating name. */}
                 <button
                   onClick={() => onPreview(doc)}
-                  className="min-w-0 flex-1 text-left"
+                  className="min-w-0 flex-1 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
                 >
                   <div className="flex items-center gap-2">
                     <p className="truncate text-sm font-medium hover:underline">
@@ -237,32 +238,27 @@ export function SourceList({
                   on a phone. `focus-visible` keeps the keyboard path too.
                 */}
                 <div className="flex shrink-0 items-center gap-0.5 md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-within:opacity-100">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => onRename(doc)}
                     aria-label={`Rename ${doc.name}`}
-                    className="rounded p-1 hover:bg-muted"
+                    title="Rename"
                   >
-                    <svg
+                    <HugeiconsIcon
+                      icon={Edit02Icon}
+                      strokeWidth={2}
                       aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
                       className="size-3.5 text-muted-foreground"
-                    >
-                      <path d="M12 20h9" />
-                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                    </svg>
-                  </button>
-                  <button
+                    />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => onReindex(doc)}
                     disabled={reindexing.has(doc._id)}
                     aria-label={`Reindex ${doc.name}`}
                     title="Reindex for search"
-                    className="rounded p-1 hover:bg-muted disabled:opacity-50"
                   >
                     <HugeiconsIcon
                       icon={Refresh01Icon}
@@ -274,28 +270,22 @@ export function SourceList({
                           : ""
                       }`}
                     />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => onDeleteOne(doc._id)}
                     aria-label={`Delete ${doc.name}`}
-                    className="rounded p-1 hover:bg-destructive/10"
+                    title="Delete"
+                    className="hover:bg-destructive/10"
                   >
-                    <svg
+                    <HugeiconsIcon
+                      icon={Delete02Icon}
+                      strokeWidth={2}
                       aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
                       className="size-3.5 text-destructive"
-                    >
-                      <path d="M3 6h18" />
-                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                    </svg>
-                  </button>
+                    />
+                  </Button>
                 </div>
               </div>
             );

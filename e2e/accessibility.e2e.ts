@@ -22,11 +22,18 @@ const password = process.env.E2E_CLERK_PASSWORD;
  */
 const CLERK = [".cl-rootBox", ".cl-userButtonPopoverCard"];
 
-test("the landing page has no WCAG A/AA violations", async ({ page }) => {
-  await page.goto("/");
+// Audited in both themes, because the page ships its own light and dark
+// palette (components/landing/catalog.css).
+for (const theme of ["light", "dark"] as const) {
+  test(`the landing page (${theme}) has no WCAG A/AA violations`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto("/");
 
-  await expectNoAxeViolations(page);
-});
+    await expectNoAxeViolations(page);
+  });
+}
 
 test.describe("signed in", () => {
   test.skip(

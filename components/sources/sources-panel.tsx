@@ -11,6 +11,12 @@
 
 import * as React from "react";
 import { toast } from "sonner";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  CloudUploadIcon,
+  Link01Icon,
+  Refresh01Icon,
+} from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { DocumentPreview } from "@/components/document-preview";
 import {
@@ -64,7 +70,12 @@ export function SourcesPanel({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { handleFiles, isUploading, uploadProgress } =
     useDocumentUpload(notebookId);
-  const { reindex, pending: reindexing } = useReindexSource(notebookId);
+  const {
+    reindex,
+    reindexAll,
+    pending: reindexing,
+    progress: reindexProgress,
+  } = useReindexSource(notebookId);
 
   const busy = isUploading || isImportingUrl;
 
@@ -113,6 +124,34 @@ export function SourcesPanel({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border/40 px-3 py-3 sm:px-4">
         <h2 className="font-semibold">Sources</h2>
+        {/* Moves a notebook indexed before the hybrid-search collection bump
+            into the collection chat reads, in one click instead of one per
+            source. Also the bulk retry for failed indexing. */}
+        {documents && documents.length > 0 && (
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => reindexAll(documents)}
+            disabled={reindexProgress !== null || busy}
+            title="Re-embed every source for search"
+          >
+            <HugeiconsIcon
+              icon={Refresh01Icon}
+              strokeWidth={2}
+              aria-hidden="true"
+              className={
+                reindexProgress
+                  ? "animate-spin motion-reduce:animate-none"
+                  : undefined
+              }
+            />
+            <span aria-live="polite">
+              {reindexProgress
+                ? `Reindexing ${reindexProgress.done}/${reindexProgress.total}`
+                : "Reindex all"}
+            </span>
+          </Button>
+        )}
       </div>
 
       {/* Add sources */}
@@ -137,21 +176,12 @@ export function SourcesPanel({
               </>
             ) : (
               <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="size-4"
+                <HugeiconsIcon
+                  icon={CloudUploadIcon}
+                  strokeWidth={2}
                   aria-hidden="true"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
+                  className="size-4"
+                />
                 Upload
               </>
             )}
@@ -163,20 +193,12 @@ export function SourcesPanel({
             disabled={busy}
             aria-expanded={showUrlInput}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="size-4"
+            <HugeiconsIcon
+              icon={Link01Icon}
+              strokeWidth={2}
               aria-hidden="true"
-            >
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-            </svg>
+              className="size-4"
+            />
             Link
           </Button>
         </div>
@@ -214,21 +236,12 @@ export function SourcesPanel({
         {isDragging && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-primary/10 backdrop-blur-sm">
             <div className="rounded-lg border-2 border-dashed border-primary bg-background p-8 text-center">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="mx-auto size-10 text-primary"
+              <HugeiconsIcon
+                icon={CloudUploadIcon}
+                strokeWidth={1.5}
                 aria-hidden="true"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
+                className="mx-auto size-10 text-primary"
+              />
               <p className="mt-2 font-medium">Drop files here</p>
             </div>
           </div>

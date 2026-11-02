@@ -1,0 +1,498 @@
+/*
+ * The home page's Card Catalog skin (`app/page.tsx`).
+ *
+ * Holds the palette and the few effects Tailwind utilities cannot express:
+ * wood grain, ruled index cards, the punched hole, the brass label holder,
+ * the riffle and the rubber stamp. Layout lives in the components as Tailwind
+ * classes; nothing here sets layout that a component also sets.
+ *
+ * Deliberately unlayered. Tailwind's utilities sit in `@layer utilities`, and
+ * unlayered rules beat any layer, so these selectors re-skin the shadcn
+ * Button / Tabs / Card / Badge without fighting their variant classes.
+ * Everything is scoped under `.home-catalog`, so no other page is touched.
+ */
+
+/* ---- Palette ------------------------------------------------------------ */
+
+.home-catalog {
+  --cat-wood: #1f3b2d;
+  --cat-wood-deep: #16301f;
+  --cat-wood-front: #2a4b39;
+  --cat-card: #eadfb8;
+  --cat-card-shade: #cdbf8f;
+  --cat-ink: #24211c;
+  --cat-ink-soft: #4f4839;
+  --cat-stamp: #b3261e;
+  --cat-stamp-deep: #8f1d17;
+  --cat-on-stamp: #f3ebcf;
+  --cat-brass: #b8934a;
+  --cat-brass-hi: #dcc07f;
+  --cat-brass-ink: #6e5119;
+  --cat-rule: #9db5d6;
+  --cat-on-wood: #eadfb8;
+  --cat-on-wood-muted: #b9c7b5;
+  /* shadcn primitives read --ring for their focus shadow */
+  --ring: var(--cat-brass);
+
+  font-family: var(--font-cat-slab), Rockwell, Georgia, serif;
+  color: var(--cat-on-wood);
+  background-color: var(--cat-wood);
+}
+
+/* The drawer at night: the wood darkens, cards dim a little but keep dark
+   ink, the stamp deepens so it still clears 4.5:1 on the dimmer card. */
+.dark .home-catalog {
+  --cat-wood: #0e1c15;
+  --cat-wood-deep: #09140f;
+  --cat-wood-front: #15281e;
+  --cat-card: #cfc49e;
+  --cat-card-shade: #ada17a;
+  --cat-ink-soft: #3f392d;
+  --cat-stamp: #9e2019;
+  --cat-stamp-deep: #7d1813;
+  --cat-brass: #d1ae63;
+  --cat-brass-hi: #ead08f;
+  --cat-brass-ink: #5c4313;
+  --cat-rule: #8399b8;
+  --cat-on-wood: #e3d8b2;
+  --cat-on-wood-muted: #a9b8a5;
+}
+
+.home-catalog ::selection {
+  background: var(--cat-stamp);
+  color: var(--cat-on-stamp);
+}
+
+/* ---- Materials ---------------------------------------------------------- */
+
+/* Wood grain: two horizontal hairline rhythms at different periods, faint
+   enough to read as texture rather than stripes. */
+.cat-grain {
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.07) 0 1px,
+      transparent 1px 9px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.025) 0 3px,
+      transparent 3px 37px
+    );
+}
+
+/* Typed text: the typewriter face only ever appears on a card. */
+.cat-type {
+  font-family: var(--font-cat-type), "Courier New", monospace;
+}
+
+/* ---- Index card --------------------------------------------------------- */
+
+/* A ruled 3x5 card: a red head rule, blue ruling below it on a fixed line
+   pitch, and a punched hole at the foot. Text inside uses the same pitch so
+   it sits on the lines. Overrides the shadcn Card's flex/gap/ring/text-xs. */
+.cat-card {
+  --line: 1.75rem;
+  --head: 3.25rem;
+  position: relative;
+  display: block;
+  overflow: visible;
+  gap: 0;
+  padding: 0 1.25rem 2.75rem;
+  border-radius: 3px;
+  font-family: var(--font-cat-type), "Courier New", monospace;
+  font-size: 1rem;
+  line-height: var(--line);
+  color: var(--cat-ink);
+  background-color: var(--cat-card);
+  background-image:
+    linear-gradient(var(--cat-stamp), var(--cat-stamp)),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--line) - 1px),
+      var(--cat-rule) calc(var(--line) - 1px) var(--line)
+    );
+  background-size:
+    100% 2px,
+    100% 100%;
+  background-position:
+    0 var(--head),
+    0 calc(var(--head) + 2px);
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 2px 3px rgb(0 0 0 / 0.25),
+    0 22px 30px -20px rgb(0 0 0 / 0.75);
+}
+
+@media (min-width: 640px) {
+  .cat-card {
+    padding-inline: 1.5rem;
+    font-size: 1.0625rem;
+  }
+}
+
+.cat-card-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: var(--head);
+  padding-bottom: 0.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cat-card-body {
+  padding-top: 2px;
+}
+
+/* Paragraph breaks stay on the ruling: always a whole line, never a half. */
+.cat-card-body > * + * {
+  margin-top: var(--line);
+}
+
+/* The hole shows whatever the card sits on; set --hole where that differs
+   from the page wood. */
+.cat-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.875rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--hole, var(--cat-wood));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.55);
+}
+
+/* A file-type tag typed onto the card; re-skins the shadcn Badge. */
+.cat-tag {
+  height: auto;
+  padding: 0 0.375rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--cat-ink);
+  font-family: var(--font-cat-type), "Courier New", monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+/* ---- Brass ------------------------------------------------------------- */
+
+/* A brass label holder with a manila label slid into it, screwed on at both
+   ends. Used for the wordmark and on the drawer front. */
+.cat-holder {
+  position: relative;
+  display: inline-block;
+  padding: 0.25rem 1rem;
+  border: 3px solid var(--cat-brass);
+  border-radius: 3px;
+  background: var(--cat-card);
+  color: var(--cat-ink);
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.25),
+    0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.cat-holder::before,
+.cat-holder::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--cat-brass-hi),
+    var(--cat-brass) 70%
+  );
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.5);
+}
+
+.cat-holder::before {
+  left: -0.875rem;
+}
+
+.cat-holder::after {
+  right: -0.875rem;
+}
+
+/* ---- Buttons and links (re-skinned shadcn Button) ----------------------- */
+
+.cat-btn {
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cat-stamp);
+  color: var(--cat-on-stamp);
+  font-family: var(--font-cat-slab), Rockwell, Georgia, serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -2px 0 rgb(0 0 0 / 0.25);
+  transition: background-color 150ms ease;
+}
+
+.cat-btn:hover {
+  background: var(--cat-stamp-deep);
+}
+
+/* The final call to action is the drawer's brass pull. */
+.cat-pull {
+  height: 3.25rem;
+  padding-inline: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--cat-brass-hi),
+    var(--cat-brass) 55%,
+    var(--cat-brass-ink) 140%
+  );
+  color: var(--cat-ink);
+  font-family: var(--font-cat-slab), Rockwell, Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 3px 0 var(--cat-brass-ink),
+    0 10px 18px -6px rgb(0 0 0 / 0.6);
+  transition:
+    translate 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.cat-pull:hover {
+  translate: 0 1px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 2px 0 var(--cat-brass-ink),
+    0 8px 14px -6px rgb(0 0 0 / 0.6);
+}
+
+.cat-link {
+  color: var(--cat-on-wood);
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--cat-on-wood) 40%,
+    transparent
+  );
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+.cat-link:hover {
+  text-decoration-color: var(--cat-brass);
+}
+
+.cat-toggle {
+  border-radius: 4px;
+  color: var(--cat-on-wood);
+}
+
+.cat-toggle:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--cat-on-wood);
+}
+
+/* Focus: a brass ring on wood, a darker brass ring on manila (plain brass
+   fails 3:1 against the card). */
+.home-catalog :focus-visible {
+  outline: 3px solid var(--cat-brass);
+  outline-offset: 3px;
+}
+
+.cat-card :focus-visible,
+.cat-holder:focus-visible,
+.cat-pull:focus-visible {
+  outline-color: var(--cat-brass-ink);
+}
+
+/* ---- The answer card's citations --------------------------------------- */
+
+.cat-cite {
+  padding: 0 0.125rem;
+  border-radius: 2px;
+  color: var(--cat-stamp);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cat-cite:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cat-cite[aria-pressed="true"] {
+  background: var(--cat-stamp);
+  color: var(--cat-on-stamp);
+}
+
+/* ---- The drawer's dividers (re-skinned shadcn Tabs) --------------------- */
+
+/* The list sits on a manila rail: the top edge of the divider card. The
+   active tab is the same manila and sits flush; the rest sit lower and
+   shaded, behind it. */
+.cat-tabs [data-slot="tabs-list"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 0.375rem;
+  width: 100%;
+  height: auto;
+  padding: 0.5rem 0 0;
+  overflow-x: auto;
+  border-bottom: 6px solid var(--cat-card);
+  border-radius: 0;
+  background: transparent;
+}
+
+.cat-tabs [data-slot="tabs-trigger"] {
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  height: auto;
+  padding: 0.625rem 1.125rem 0.75rem;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--cat-card-shade);
+  color: var(--cat-ink);
+  font-family: var(--font-cat-slab), Rockwell, Georgia, serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  translate: 0 6px;
+  transition:
+    translate 160ms ease,
+    background-color 160ms ease;
+}
+
+.cat-tabs [data-slot="tabs-trigger"]:hover {
+  translate: 0 3px;
+}
+
+.cat-tabs [data-slot="tabs-trigger"][data-state="active"] {
+  background: var(--cat-card);
+  translate: 0 0;
+}
+
+.cat-tabs [data-slot="tabs-trigger"]:focus-visible {
+  outline-color: var(--cat-brass-ink);
+  outline-offset: -5px;
+}
+
+.cat-tabs [data-slot="tabs-trigger"]::after {
+  display: none;
+}
+
+/* The open drawer: deeper wood, walls of the front's wood, shadowed inside. */
+.cat-drawer {
+  border: 10px solid var(--cat-wood-front);
+  border-radius: 6px;
+  background-color: var(--cat-wood-deep);
+  box-shadow:
+    inset 0 14px 28px rgb(0 0 0 / 0.45),
+    0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+/* A hand-filed drawer is never perfectly square. */
+.cat-drawer-grid > :nth-child(3n + 1) {
+  rotate: -0.5deg;
+}
+
+.cat-drawer-grid > :nth-child(3n + 2) {
+  rotate: 0.4deg;
+}
+
+.cat-drawer-grid > :nth-child(3n) {
+  rotate: -0.2deg;
+}
+
+.cat-front {
+  border-radius: 6px;
+  background-color: var(--cat-wood-front);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 -3px 0 rgb(0 0 0 / 0.3),
+    0 30px 50px -30px rgb(0 0 0 / 0.7);
+}
+
+/* ---- The one orchestrated moment ---------------------------------------- */
+
+/* On load the source cards riffle up out of the stack, then the answer card
+   is stamped. Each fanned card sets --fan-y / --fan-r / --fan-from /
+   --fan-delay inline; the keyframe only declares the start, so it lands on
+   the card's own resting transform. */
+.cat-fan {
+  transform: translateY(var(--fan-y)) rotate(var(--fan-r));
+  animation: cat-riffle 640ms cubic-bezier(0.2, 0.75, 0.25, 1)
+    var(--fan-delay, 0ms) both;
+}
+
+@keyframes cat-riffle {
+  from {
+    transform: translateY(var(--fan-from)) rotate(0deg);
+  }
+}
+
+.cat-stamp {
+  position: absolute;
+  top: 0.5rem;
+  right: -0.75rem;
+  padding: 0.125rem 0.75rem 0.25rem;
+  border: 4px double var(--cat-stamp);
+  border-radius: 6px;
+  color: var(--cat-stamp);
+  font-family: var(--font-cat-slab), Rockwell, Georgia, serif;
+  line-height: 1.15;
+  text-align: center;
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  animation: cat-stamp 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 760ms both;
+}
+
+@keyframes cat-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.9);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}
+
+/* The passage slip slides out from under the card when a citation is
+   chosen: motion that answers the reader's own action. */
+.cat-slip {
+  animation: cat-slip 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes cat-slip {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem) rotate(0.8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-catalog .cat-fan,
+  .home-catalog .cat-stamp,
+  .home-catalog .cat-slip {
+    animation: none;
+  }
+
+  .home-catalog .cat-tabs [data-slot="tabs-trigger"],
+  .home-catalog .cat-pull,
+  .home-catalog .cat-btn {
+    transition: none;
+  }
+}

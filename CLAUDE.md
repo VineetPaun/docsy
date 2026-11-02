@@ -4,7 +4,7 @@ Orientation for agents working in this repo. Keep this file short — it loads i
 
 ## Instructions
 
-The purpose of this file is to identify common mistakes and confusion points that agents may encounter while working on this project. If you encounter anything in the project that surprises you, please notify the developer working with you and note it in the Help file to help prevent future agents from experiencing the same issue.
+The purpose of this file is to identify common mistakes and confusion points that agents may encounter while working on this project. If you encounter anything in the project that surprises you, add it to the "Read before writing code" traps below so future agents don't hit the same issue, keep going, and mention it in your final summary. Don't stop mid-task to report it.
 
 Whatever code you write, make sure it's production-ready.
 Maintain a proper folder structure and naming convention.
@@ -14,13 +14,20 @@ Always complete a given task.
 ALWAYS respond in caveman skill mode (invoke `caveman` skill at session start).
 ALWAYS use frontend skill while creating/editing frontend and check for responsiveness with UI in dark mode.
 
-**ALWAYS build UI from shadcn components.** Check `components/ui/` first, then the shadcn registry — pull it in with the CLI (`bunx shadcn@latest add <name>`). Only hand-write a component when shadcn genuinely has no equivalent, and say so when you do. Never re-implement a dialog, dropdown, tooltip, table, or form control that shadcn already ships.
+**ALWAYS build UI from shadcn components.** Check `components/ui/` first, then the shadcn registry — pull it in with the CLI (`bunx shadcn@latest add <name>`). ⚠️ The CLI can write `import { cn } from "cn"` and install an unrelated npm package named `cn`; after every `add`, point the import at `@/lib/utils` and `bun remove cn`. Only hand-write a component when shadcn genuinely has no equivalent, and say so when you do. Never re-implement a dialog, dropdown, tooltip, table, or form control that shadcn already ships.
 
 **When a documented issue is fully fixed, delete the point from the markdown file** — `TODO.md`, `SECURITY.md`, or any other doc. No ✅ markers, no strikethrough, no "DONE" rows; the entry is simply removed. If a finding is only partly resolved, rewrite it to describe only the work that remains. Keep section numbers stable (never renumber — gaps mean something was closed).
 
 Don't ever start the server or browser to verify changes after completion, as it's likely running.
-Also don't run typescript checks unless asked to do so.
+Before finishing a task, run the checks in "Before you claim something works" (`bunx tsc --noEmit`, `bun test`, `bun run test:convex`) yourself. Don't wait to be asked.
 Dont ever write consoles. Also remove the others if you find them.
+
+## Working mode
+
+- Any change touching more than 2 files: plan first. Use plan mode or `/writing-plans`, or write the plan to `docs/plans/YYYY-MM-DD-<slug>.md` before editing code.
+- After I approve a plan, execute it to the end without checking in. Don't ask questions mid-run; make the reasonable call and list it under "Decisions" in the final summary.
+- Run independent work as parallel subagents in one message (e.g. separate `TODO.md` items that touch different files). Work that shares a file stays sequential.
+- Never discard work: no `git restore`, `git checkout -- <file>`, `git checkout HEAD`, `git reset --hard`, `git clean -f`, `git stash drop` or `git revert`. Fix forward with a new edit. If you truly need to undo, ask me first.
 
 ## What Docsy is
 
@@ -85,7 +92,7 @@ Then delete the three fields from `convex/schema.ts`, push, and delete both func
 
 **5c-2. No hyphens in `convex/` filenames.** Convex rejects the whole push, not just the file: `InvalidConfig: lib/rate-limit-window.js is not a valid path to a Convex module`. Path components allow only alphanumerics, underscores and periods, so `convex/` uses camelCase (`rateLimitWindow.ts`) while `lib/` outside it stays kebab-case. Renaming does _not_ break `bun test` — the test imports the path directly, not through `api`.
 
-**5d. Uploads are typed by their bytes.** `lib/file-type.ts` `sniffFileType()` decides; `file.type` is browser-supplied and ignored. **Every** upload path — including plain text, which the browser could read locally — must go through `/api/process-document`, because that route is where the sniff happens. Adding a client-side shortcut to "save a round trip" reopens the hole. The duplication that used to live here is gone: both dropzones import `extractTextFromFile`, `indexDocument` and the accepted-type map from `lib/source-upload.ts`. Keep it that way — one copy.
+**5d. Uploads are typed by their bytes.** `lib/file-type.ts` `sniffFileType()` decides; `file.type` is browser-supplied and ignored. **Every** upload path — including plain text, which the browser could read locally — must go through `/api/process-document`, because that route is where the sniff happens. Adding a client-side shortcut to "save a round trip" reopens the hole. The duplication that used to live here is gone: every ingestion path imports `extractTextFromFile`, `indexDocument` and the accepted-type map from `lib/source-upload.ts`. Keep it that way — one copy.
 
 **5f. Storage is quota'd, and the counter is incremental.** `users.storageBytes` is maintained by `convex/lib/quota.ts`, not recomputed. Any new path that stores or rewrites source content must call `addStorageBytes` (and `assertStorageHeadroom` before writing), or the quota silently drifts. Size comes from `ctx.db.system.get(storageId)`, never from an argument — a client-declared size is a client-declared quota.
 
@@ -94,6 +101,8 @@ Then delete the three fields from `convex/schema.ts`, push, and delete both func
 **6. `convex/` is fully typed now — keep it that way.** The `/* eslint-disable no-explicit-any */` headers and `ctx: any, args: any` annotations are gone; Convex infers both from the `args:` validators. Don't reintroduce `any` to silence an error.
 
 **7. Prettier is installed and CI checks it.** `bun run format` before committing, or the `format:check` step fails. `convex/_generated/` and `components/ui/` are ignored on purpose — both are generated by a tool that will overwrite your formatting.
+
+**7b. Re-skinning a shadcn primitive with Tailwind classes half-works.** `tailwind-merge` only dedupes classes with the _same_ variant, so the Button's `[a]:hover:bg-primary/80` survives your `hover:bg-x` (and wins on specificity), and Tabs' `dark:data-active:*` survives your `data-active:*`. For a full re-skin, put the rules in a scoped, **unlayered** CSS file (unlayered beats Tailwind's `@layer utilities`) — see `components/landing/catalog.css`. Portalled primitives (Tooltip, Dialog) render under `<body>`, outside that wrapper, so its CSS variables and `next/font` variable never reach them: pass the font's `.variable` and a skin class to the content and scope the tokens to both.
 
 **8. `bun run lint` crashes, on purpose — don't "fix" it by downgrading TypeScript.** `typescript@7` is the native compiler and ships **no JS compiler API** (`typescript/lib/typescript.js` is gone; the package's only root export is a version stub). `typescript-eslint@8`, which `eslint-config-next` pulls in, `require()`s that API, so eslint dies before linting a single file with `TypeError: Cannot read properties of undefined (reading 'Cjs')`. There is no released typescript-eslint that supports TS 7 — this is upstream, not a misconfiguration, and it was accepted knowingly when TS 7 landed. Re-check `typescript-eslint`'s `typescript` peer range (`>=4.8.4 <6.1.0` as of the upgrade) before trying again. Two related consequences:
 
@@ -117,14 +126,16 @@ components/
                         (tabs.tsx: note Radix's Tabs root ships
                         `data-horizontal:flex-col`, which out-specifies a plain
                         `md:flex-row` — see the notebook page for the override)
-  landing/              marketing page sections
+  landing/              the home page (Card Catalog): sections, content.ts
+                        for its copy, and catalog.css, its scoped unlayered
+                        skin (trap 7b) and light/dark tokens
   sources/              the sources panel, split (AUDIT §6.2) — sources-panel.tsx
                         is composition only; one file per concern plus
                         hooks/use-document-upload.ts (extract → store → index,
                         3 files in flight), hooks/use-reindex-source.ts and
                         hooks/use-audio-overview.ts
-  notebook-chat.tsx     728 lines; chat + citations + model picker. The next
-                        file that wants the components/sources/* treatment
+  chat/                 the chat panel, split the same way — notebook-chat.tsx
+                        is composition only; hooks/use-chat.ts owns streaming
 convex/
   auth.config.ts        trusts the Clerk JWT issuer — see trap #1
   http.ts               Clerk webhook (/clerk-webhook) — the ONLY writer of
@@ -160,8 +171,8 @@ lib/
                         ≤5,000-char ElevenLabs requests and the MP3s joined, so
                         a long script is narrated in full
   source-upload.ts      the one copy of the client ingestion helpers — accepted
-                        types, extractTextFromFile(), indexDocument(). Both
-                        dropzones use it (trap 5d)
+                        types, extractTextFromFile(), indexDocument(). Every
+                        upload path uses it (trap 5d)
   concurrency.ts        mapWithConcurrency() — bounded parallel uploads
   query-rewrite.ts      turns "what about the second one?" into a standalone
                         search query, and only when the question needs it

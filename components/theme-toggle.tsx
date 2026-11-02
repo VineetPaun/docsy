@@ -3,18 +3,29 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+/**
+ * Light/dark switch used by every header and the home-page drafts.
+ *
+ * Reads `resolvedTheme`, not `theme`: the provider defaults to "system", so
+ * `theme` is "system" on first visit and a dark-OS user's first click used to
+ * set "dark" — a no-op. `className` lets a page skin the button to its own
+ * palette.
+ */
+export function ThemeToggle({ className }: { className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
+  // The theme is only known on the client; render an empty button until then
+  // so server and client markup match.
   React.useEffect(() => {
     setMounted(true);
   }, []);
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="size-9">
+      <Button variant="ghost" size="icon" className={cn("size-9", className)}>
         <span className="sr-only">Toggle theme</span>
       </Button>
     );
@@ -24,11 +35,12 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="size-9"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      className={cn("size-9", className)}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      {theme === "dark" ? (
+      {resolvedTheme === "dark" ? (
         <svg
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"
@@ -50,6 +62,7 @@ export function ThemeToggle() {
         </svg>
       ) : (
         <svg
+          aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="none"

@@ -1,9 +1,10 @@
 /**
- * Client-side source ingestion helpers, shared by both dropzones.
+ * Client-side source ingestion helpers for the sources panel.
  *
- * `extractTextFromFile` lived twice — once in `sources-panel.tsx`, once in
- * `landing/document-dropzone.tsx` — as near-identical copies, so a fix to one
- * silently left the other broken (CLAUDE.md trap 5d). One copy now.
+ * `extractTextFromFile` once lived twice, in `sources-panel.tsx` and in a
+ * landing-page dropzone that has since been removed, as near-identical
+ * copies, so a fix to one silently left the other broken (CLAUDE.md trap
+ * 5d). Keep it here, as the one copy.
  *
  * Browser-only: both functions call app routes, so nothing here runs on the
  * server.

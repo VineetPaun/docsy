@@ -155,6 +155,11 @@ export default function SignUpPage() {
             </p>
           </div>
 
+          {/* Clerk's custom flows mount the Smart CAPTCHA here. Without this
+              element, signUp.create() and authenticateWithRedirect() log a
+              console error and fall back to the Invisible CAPTCHA. */}
+          <div id="clerk-captcha" />
+
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? (
               <>

@@ -2,6 +2,13 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Load the PDF stack with Node's own `require` instead of bundling it.
+  // pdf.js resolves its worker file relative to its own path, and
+  // @napi-rs/canvas is a native `.node` binary. Bundled, either one breaks the
+  // /api/process-document module on load, so every PDF upload gets an HTML 500
+  // and the client shows only "Could not read <file>". None of the three is on
+  // Next's built-in external list.
+  serverExternalPackages: ["pdf-parse", "pdfjs-dist", "@napi-rs/canvas"],
   experimental: {
     // TypeScript 7 ships only the native compiler — no `lib/typescript.js` API —
     // so Next has to type-check by spawning the `tsc` CLI. Without this the build

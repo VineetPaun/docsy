@@ -1,8 +1,19 @@
 import type { NextRequest } from "next/server";
 import mammoth from "mammoth";
+// Must load before `pdf-parse`. It imports @napi-rs/canvas *statically*, which
+// is what gets the native binary into Vercel's file trace (pdf.js on its own
+// only reaches it through a dynamic require the tracer cannot follow), and it
+// installs the DOMMatrix/Path2D/ImageData globals pdf.js needs on Node. Without
+// it the deployed route crashed on import with an HTML 500, so every upload
+// (DOCX and TXT too) showed only "Could not read <file>".
+import { CanvasFactory, getData } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import { ApiError, badRequest, withApiHandler } from "@/lib/api-handler";
 import { sniffFileType } from "@/lib/file-type";
+
+// The pdf.js worker, inlined as a data: URL, so the function never looks for a
+// pdf.worker.mjs file that the trace leaves out of the deployment.
+PDFParse.setWorker(getData());
 
 // Matches the "up to 10MB" promise the upload UI makes. The whole file is read
 // into a Buffer below, so an uncapped upload is a memory-exhaustion vector.
@@ -46,7 +57,7 @@ export const POST = withApiHandler(
       // pdf-parse v2: class-based API, real types, and per-page text.
       // `parser.destroy()` releases the pdf.js worker — skipping it leaks a
       // worker per request.
-      const parser = new PDFParse({ data: buffer });
+      const parser = new PDFParse({ data: buffer, CanvasFactory });
       try {
         const result = await parser.getText();
 

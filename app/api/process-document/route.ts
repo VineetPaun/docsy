@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import mammoth from "mammoth";
+import * as Sentry from "@sentry/nextjs";
 // Must load before `pdf-parse`. It imports @napi-rs/canvas *statically*, which
 // is what gets the native binary into Vercel's file trace (pdf.js on its own
 // only reaches it through a dynamic require the tracer cannot follow), and it
@@ -73,7 +74,11 @@ export const POST = withApiHandler(
           failure =
             "No text found in this PDF. It looks scanned or image-based — try a text PDF, or convert it first.";
         }
-      } catch {
+      } catch (error) {
+        // The caller only sees the generic message below, so the real pdf.js
+        // error has to go somewhere. It used to vanish here, which hid a
+        // deployment fault behind "encrypted or damaged" on every PDF.
+        Sentry.captureException(error);
         failure =
           "This PDF could not be read. It may be encrypted or damaged — try converting it to text.";
       } finally {

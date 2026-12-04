@@ -97,24 +97,24 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Use [`.env.example`](.env.example) as the source of truth. In brief:
 
-| Purpose | Variables |
-| --- | --- |
-| App and authentication | `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` |
-| Chat and retrieval | `OPENROUTER_API_KEY`, `GOOGLE_API_KEY` (or `GEMINI_API_KEY`), `QDRANT_URL`, `QDRANT_API_KEY` |
-| Web search | `TAVILY_API_KEY` or `SERPER_API_KEY` |
-| Audio overviews | `ELEVENLABS_API_KEY`, optionally `ELEVENLABS_VOICE_ID` |
-| Monitoring and attribution | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `HELICONE_API_KEY`, `NEXT_PUBLIC_APP_URL` |
+| Purpose                    | Variables                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| App and authentication     | `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` |
+| Chat and retrieval         | `OPENROUTER_API_KEY`, `GOOGLE_API_KEY` (or `GEMINI_API_KEY`), `QDRANT_URL`, `QDRANT_API_KEY`           |
+| Web search                 | `TAVILY_API_KEY` or `SERPER_API_KEY`                                                                   |
+| Audio overviews            | `ELEVENLABS_API_KEY`, optionally `ELEVENLABS_VOICE_ID`                                                 |
+| Monitoring and attribution | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `HELICONE_API_KEY`, `NEXT_PUBLIC_APP_URL`                      |
 
 Sentry source-map uploads additionally use `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN`. Clerk's Convex issuer domain, webhook secret, and Qdrant credentials belong in the Convex deployment environment, not `.env.local`.
 
 ## Project commands
 
-| Command | Description |
-| --- | --- |
-| `bun dev` | Start the Next.js development server |
-| `bun run build` | Build the production app |
-| `bun run start` | Serve a production build |
-| `bun run lint` | Run ESLint |
-| `bun run test:convex` | Run the Vitest suite |
-| `bun run e2e` | Run Playwright end-to-end tests |
-| `bun run eval` | Run retrieval evaluation using `eval/questions.example.json` |
+| Command               | Description                                                  |
+| --------------------- | ------------------------------------------------------------ |
+| `bun dev`             | Start the Next.js development server                         |
+| `bun run build`       | Build the production app                                     |
+| `bun run start`       | Serve a production build                                     |
+| `bun run lint`        | Run ESLint                                                   |
+| `bun run test:convex` | Run the Vitest suite                                         |
+| `bun run e2e`         | Run Playwright end-to-end tests                              |
+| `bun run eval`        | Run retrieval evaluation using `eval/questions.example.json` |
